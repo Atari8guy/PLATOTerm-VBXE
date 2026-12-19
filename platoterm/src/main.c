@@ -1,0 +1,57 @@
+/**
+ * PLATOTERM for Atari Cartridges
+ *
+ * Author: Thomas Cherryhomes <thom.cherryhomes at gmail dot com>
+ *
+ * Main entrypoint
+ */
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <atari.h>
+#include "screen.h"
+#include "touch.h"
+#include "terminal.h"
+#include "io.h"
+#include "keyboard.h"
+#include "protocol.h"
+#include "connect.h"
+
+uint8_t running=true;
+void* sdlst_save;
+
+void main(void)
+{
+  OS.soundr=0;
+#ifndef DEMO
+  connect_menu();               /* returns once connected */
+#endif
+  screen_init();
+  touch_init();
+  terminal_init();
+  screen_splash();
+  screen_beep();
+#ifdef DEMO
+  {
+    extern const unsigned char demo_stream[];
+    extern const unsigned int demo_len;
+    ShowPLATO((padByte *)demo_stream, demo_len);
+    for (;;)
+      {
+        keyboard_main();
+        touch_main();
+      }
+  }
+#endif
+  while (running==true)
+    {
+      io_main();
+      keyboard_main();
+      touch_main();
+    }
+
+  io_done();
+  screen_done();
+  touch_done();
+  
+}
